@@ -9,9 +9,9 @@ html.duo-pwa {
   --duo-top: env(safe-area-inset-top, 0px);
   --duo-bottom: env(safe-area-inset-bottom, 0px);
   --rail-bottom: max(30px, calc(var(--duo-bottom) + 10px));
-  --rail-right: calc(14px + var(--duo-right));
+  --rail-right: 14px;
   --rail-step: 60px;
-  --panel-right: calc(84px + var(--duo-right));
+  --panel-right: max(84px, var(--duo-right));
   --panel-left: calc(16px + var(--duo-left));
 }
 
@@ -58,8 +58,11 @@ html.duo-pwa .search-results {
   max-height: min(40dvh, calc(100dvh - var(--rail-bottom) - var(--rail-step) - 134px - var(--duo-top)));
 }
 html.duo-pwa .mapboxgl-ctrl-top-right {
-  top: max(144px, var(--duo-top));
-  right: var(--duo-right);
+  top: max(164px, var(--duo-top));
+  right: 0;
+}
+html.duo-pwa .mapboxgl-ctrl-top-right .mapboxgl-ctrl {
+  margin-right: var(--rail-right);
 }
 html.duo-pwa .modal-overlay {
   padding: calc(16px + var(--duo-top)) var(--panel-right) calc(16px + var(--duo-bottom)) var(--panel-left);
