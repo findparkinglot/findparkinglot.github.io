@@ -1400,11 +1400,10 @@ const communityFabItems = computed(() => [
       </div>
       <ul class="whatsnew-list">
         <li>
-          <span class="material-icons-outlined">emoji_events</span>
-          <span><strong>貢獻排行榜</strong>
+          <span class="material-icons-outlined">smartphone</span>
+          <span><strong>新增 iPhone Duo 專屬版面</strong>
             <br>
-            看看哪些車友貢獻最多停車資訊!點{{ duoLayout ? '右側' : '左下角' }}的 🏆 按鈕,或
-            <a href="#" class="link" @click.prevent="openLeaderboard">點此立即查看</a></span>
+            從主畫面開啟時自動套用。常用按鈕集中在右下角，彈窗避開狀態區，「怎麼用」教學也會跟著按鈕位置調整。</span>
         </li>
       </ul>
     </div>

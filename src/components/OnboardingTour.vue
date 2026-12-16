@@ -102,13 +102,19 @@ const cardStyle = computed(() => {
   const vw = window.innerWidth
   const vh = window.innerHeight
   if (document.documentElement.classList.contains('duo-pwa')) {
+    const gap = CARD_GAP + PAD
+    const onRight = r && r.left >= vw / 2
+    const anchor = !r ? vh / 2 : onRight ? r.top + r.height / 2 : r.top + r.height + gap
+    const rightEdge = onRight ? `min(${r.left - gap}px, 100vw - var(--panel-right))` : 'calc(100vw - var(--panel-right))'
+    const topLimit = 'calc(16px + var(--duo-top))'
+    const bottomLimit = 'calc(100dvh - 16px - var(--duo-bottom))'
     return {
-      top: '50%',
-      left: 'var(--panel-left)',
-      width: `min(${CARD_W}px, calc(100% - var(--panel-left) - var(--panel-right)))`,
-      maxHeight: 'calc(100dvh - 160px)',
+      top: `${anchor}px`,
+      left: onRight ? `max(var(--panel-left), ${rightEdge} - ${CARD_W}px)` : 'var(--panel-left)',
+      width: `min(${CARD_W}px, ${rightEdge} - var(--panel-left))`,
+      maxHeight: `calc(${bottomLimit} - ${r && !onRight ? `${anchor}px` : topLimit})`,
       overflowY: 'auto',
-      transform: 'translateY(-50%)',
+      transform: r && !onRight ? 'none' : `translateY(clamp(${topLimit} - ${anchor}px, -50%, ${bottomLimit} - ${anchor}px - 100%))`,
     }
   }
   if (!r) {
