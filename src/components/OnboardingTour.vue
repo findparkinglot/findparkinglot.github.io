@@ -101,6 +101,16 @@ const cardStyle = computed(() => {
   const r = targetRect.value
   const vw = window.innerWidth
   const vh = window.innerHeight
+  if (document.documentElement.classList.contains('duo-pwa')) {
+    return {
+      top: '50%',
+      left: 'var(--panel-left)',
+      width: `min(${CARD_W}px, calc(100% - var(--panel-left) - var(--panel-right)))`,
+      maxHeight: 'calc(100dvh - 160px)',
+      overflowY: 'auto',
+      transform: 'translateY(-50%)',
+    }
+  }
   if (!r) {
     return {
       top: '50%',

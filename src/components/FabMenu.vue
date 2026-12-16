@@ -15,7 +15,10 @@ const props = defineProps({
 const open = ref(false)
 const rootEl = ref(null)
 
-const toggle = () => (open.value = !open.value)
+const toggle = (event) => {
+  if (!document.documentElement.classList.contains('duo-pwa')) event.stopPropagation()
+  open.value = !open.value
+}
 
 const handleClickOutside = (e) => {
   if (rootEl.value && !rootEl.value.contains(e.target)) open.value = false
@@ -48,7 +51,7 @@ onBeforeUnmount(() => document.removeEventListener('click', handleClickOutside))
     <button
       class="fab-main"
       :class="{ active: open }"
-      @click.stop="toggle"
+      @click="toggle"
       :aria-label="open ? '收合選單' : (mainLabel || '展開選單')"
       :aria-expanded="open"
     >

@@ -31,6 +31,7 @@ watch(
     if (v) {
       await nextTick()
       overlayEl.value?.scrollTo({ top: 0, behavior: 'auto' })
+      overlayEl.value?.querySelector('.modal-body')?.scrollTo({ top: 0, behavior: 'auto' })
     }
   }
 )

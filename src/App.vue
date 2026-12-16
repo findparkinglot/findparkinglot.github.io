@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, ref, computed, watch } from 'vue'
+import { onMounted, onBeforeUnmount, ref, computed, watch } from 'vue'
 import MapBox from './components/MapBox.vue'
 import BaseModal from './components/BaseModal.vue'
 import FabMenu from './components/FabMenu.vue'
@@ -32,8 +32,28 @@ import {
 const ua = navigator.userAgent
 const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua)
 const isApple = /iPhone|iPad|iPod/i.test(ua)
-const isIPhone = /iPhone/i.test(ua) || navigator.platform === 'iPhone'
 const isAndroid = /Android/i.test(ua)
+
+const matchesDuoDisplay = () => {
+  const { width, height } = window.screen
+  const ratio = Math.max(width, height) / Math.min(width, height)
+  const standalone = navigator.standalone || window.matchMedia('(display-mode: standalone)').matches
+  const iphone = /iPhone/i.test(ua) || navigator.platform === 'iPhone'
+  return standalone && iphone && [2034 / 1398, 2670 / 1878].some(aspect => Math.abs(ratio - aspect) < 0.005)
+}
+const duoLayout = ref(false)
+const updateDuoLayout = () => {
+  duoLayout.value = matchesDuoDisplay()
+  document.documentElement.classList.toggle('duo-pwa', duoLayout.value)
+}
+updateDuoLayout()
+window.addEventListener('resize', updateDuoLayout)
+window.addEventListener('pageshow', updateDuoLayout)
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', updateDuoLayout)
+  window.removeEventListener('pageshow', updateDuoLayout)
+  document.documentElement.classList.remove('duo-pwa')
+})
 
 // ---------- 資料 ----------
 const MapDataList = ref([])
@@ -100,12 +120,12 @@ const windowLeaderboardOpen = ref(false)
 // ---------- 新手導覽 (浮動視窗依序介紹功能) ----------
 const TOUR_STORAGE_KEY = 'onboarding_tour_v1'
 const tourActive = ref(false)
-const tourSteps = [
+const tourSteps = computed(() => [
   {
     selector: '.mapboxgl-ctrl-geolocate',
     icon: 'my_location',
     title: '定位你的位置',
-    description: '點右上角的定位按鈕,地圖會自動移到你目前位置,並追蹤方向。',
+    description: `點${duoLayout.value ? '右側' : '右上角'}的定位按鈕,地圖會自動移到你目前位置,並追蹤方向。`,
   },
   {
     selector: '.fab-placement-right > .fab-main',
@@ -129,9 +149,9 @@ const tourSteps = [
     selector: '.fab-placement-left > .fab-main',
     icon: 'add_location_alt',
     title: '共筆停車點',
-    description: '左下角按鈕可新增/編輯共筆停車點,大家一起分享真實的停車資訊。',
+    description: `${duoLayout.value ? '右側共筆' : '左下角'}按鈕可新增/編輯共筆停車點,大家一起分享真實的停車資訊。`,
   },
-]
+])
 const startTour = () => {
   tourActive.value = true
   track('onboarding_tour_start')
@@ -1063,7 +1083,6 @@ const communityFabItems = computed(() => [
   <!-- 地圖 -->
   <MapBox
     ref="mapBoxRef"
-    :class="{ iphone: isIPhone }"
     :parkingTypeKeyArray="parkingTypeKeys"
     :degreeOfFriendlinessKeyArray="degreeOfFriendlinessKeys"
     :mapDataList="MapDataList"
@@ -1384,7 +1403,7 @@ const communityFabItems = computed(() => [
           <span class="material-icons-outlined">emoji_events</span>
           <span><strong>貢獻排行榜</strong>
             <br>
-            看看哪些車友貢獻最多停車資訊!點左下角的 🏆 按鈕,或
+            看看哪些車友貢獻最多停車資訊!點{{ duoLayout ? '右側' : '左下角' }}的 🏆 按鈕,或
             <a href="#" class="link" @click.prevent="openLeaderboard">點此立即查看</a></span>
         </li>
       </ul>
@@ -1462,7 +1481,7 @@ const communityFabItems = computed(() => [
 
     <h4 class="modal-section-title">如何新增停車位置</h4>
     <ol class="welcome-text" style="padding-left: 22px; line-height: 1.9">
-      <li>點左下角的「共筆停車點」按鈕,再點「新增停車位置」</li>
+      <li>點{{ duoLayout ? '右側' : '左下角' }}的「共筆停車點」按鈕,再點「新增停車位置」</li>
       <li>畫面中心會出現青色十字游標,拖動地圖將游標對準目標位置</li>
       <li>按頂部「使用此位置」,填寫名稱、類別、友善程度、收費等資料</li>
       <li>按「新增」即完成(座標已自動記錄,圖示會依類別自動套用)</li>
@@ -1520,13 +1539,6 @@ const communityFabItems = computed(() => [
 </template>
 
 <style scoped>
-@media (width: 382px), (width: 594px), (width: 669px), (width: 951px), (width: 385px) {
-  .iphone :deep(.mapboxgl-ctrl-top-right) {
-    top: max(48px, env(safe-area-inset-top, 0px));
-    right: env(safe-area-inset-right, 0px);
-  }
-}
-
 .app-title {
   position: fixed;
   z-index: 100;

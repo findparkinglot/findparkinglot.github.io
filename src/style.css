@@ -3,6 +3,125 @@
  * 主題：CSS Variables (dark / light)
  * ================================================= */
 
+html.duo-pwa {
+  --duo-left: env(safe-area-inset-left, 0px);
+  --duo-right: env(safe-area-inset-right, 0px);
+  --duo-top: env(safe-area-inset-top, 0px);
+  --duo-bottom: env(safe-area-inset-bottom, 0px);
+  --rail-bottom: max(30px, calc(var(--duo-bottom) + 10px));
+  --rail-right: calc(14px + var(--duo-right));
+  --rail-step: 60px;
+  --panel-right: calc(84px + var(--duo-right));
+  --panel-left: calc(16px + var(--duo-left));
+}
+
+html.duo-pwa .fab-root:is(.fab-placement-left, .fab-placement-right),
+html.duo-pwa .leaderboard-fab,
+html.duo-pwa .search-wrap {
+  left: auto;
+  right: var(--rail-right);
+  bottom: calc(var(--rail-bottom) + var(--rail-index, 0) * var(--rail-step));
+}
+html.duo-pwa .fab-placement-left {
+  --rail-index: 3;
+}
+html.duo-pwa .leaderboard-fab {
+  --rail-index: 2;
+}
+html.duo-pwa .search-wrap {
+  --rail-index: 1;
+}
+html.duo-pwa .fab-root {
+  display: flex;
+}
+html.duo-pwa .fab-root .fab-items {
+  left: auto;
+  right: 60px;
+  bottom: 4px;
+}
+html.duo-pwa .fab-root .fab-item {
+  left: auto;
+  right: 0;
+}
+html.duo-pwa .search-wrap.open {
+  left: auto;
+  width: min(500px, calc(100% - var(--rail-right) - var(--panel-left)));
+  padding-right: 60px;
+  min-height: 48px;
+}
+html.duo-pwa .search-wrap.open .search-toggle {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+}
+html.duo-pwa .search-results {
+  max-height: min(40dvh, calc(100dvh - var(--rail-bottom) - var(--rail-step) - 134px - var(--duo-top)));
+}
+html.duo-pwa .mapboxgl-ctrl-top-right {
+  top: max(144px, var(--duo-top));
+  right: var(--duo-right);
+}
+html.duo-pwa .modal-overlay {
+  padding: calc(16px + var(--duo-top)) var(--panel-right) calc(16px + var(--duo-bottom)) var(--panel-left);
+  overflow: hidden;
+}
+html.duo-pwa .modal-card {
+  margin-top: 0;
+  max-height: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+}
+html.duo-pwa .modal-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+html.duo-pwa .modal-header,
+html.duo-pwa .modal-footer,
+html.duo-pwa .modal-close {
+  flex-shrink: 0;
+}
+html.duo-pwa .modal-header h3 {
+  overflow-wrap: anywhere;
+  max-height: 20dvh;
+  overflow-y: auto;
+}
+html.duo-pwa .share-grid {
+  grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+}
+html.duo-pwa .side-panel,
+html.duo-pwa .route-panel {
+  top: calc(14px + var(--duo-top));
+  width: calc(100% - var(--panel-left) - var(--panel-right));
+  max-height: calc(100dvh - 28px - var(--duo-top) - var(--duo-bottom));
+}
+html.duo-pwa .side-panel {
+  left: var(--panel-left);
+}
+html.duo-pwa .route-panel {
+  right: var(--panel-right);
+  left: auto;
+  bottom: auto;
+}
+html.duo-pwa .pick-banner {
+  top: calc(68px + var(--duo-top));
+  left: var(--panel-left);
+  transform: none;
+  max-width: calc(100% - var(--panel-left) - var(--panel-right));
+}
+@media (max-height: 500px) {
+  html.duo-pwa {
+    --rail-step: 54px;
+    --rail-bottom: max(12px, var(--duo-bottom));
+  }
+  html.duo-pwa .mapboxgl-ctrl-top-right {
+    top: var(--duo-top);
+    right: var(--panel-right);
+  }
+}
+
 :root,
 .dark-theme {
   --bg: #0a1012;

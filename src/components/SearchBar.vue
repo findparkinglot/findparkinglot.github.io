@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onBeforeUnmount } from 'vue'
 import { searchParkings } from '@/composables/useParkingSearch.js'
 import { resolveIconUrl } from '@/utils/parseKml.js'
 
@@ -31,6 +31,15 @@ const close = () => {
   open.value = false
   query.value = ''
 }
+
+const closeOnRailAction = (event) => {
+  if (event.target.closest('.duo-pwa :is(.fab-main, .leaderboard-fab)')) close()
+}
+watch(open, (visible) => {
+  if (visible) document.addEventListener('click', closeOnRailAction)
+  else document.removeEventListener('click', closeOnRailAction)
+})
+onBeforeUnmount(() => document.removeEventListener('click', closeOnRailAction))
 
 const onSelect = (item) => {
   emit('select', item)
