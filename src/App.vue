@@ -32,6 +32,7 @@ import {
 const ua = navigator.userAgent
 const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua)
 const isApple = /iPhone|iPad|iPod/i.test(ua)
+const isIPhone = /iPhone/i.test(ua) || navigator.platform === 'iPhone'
 const isAndroid = /Android/i.test(ua)
 
 // ---------- 資料 ----------
@@ -1062,6 +1063,7 @@ const communityFabItems = computed(() => [
   <!-- 地圖 -->
   <MapBox
     ref="mapBoxRef"
+    :class="{ iphone: isIPhone }"
     :parkingTypeKeyArray="parkingTypeKeys"
     :degreeOfFriendlinessKeyArray="degreeOfFriendlinessKeys"
     :mapDataList="MapDataList"
@@ -1518,6 +1520,13 @@ const communityFabItems = computed(() => [
 </template>
 
 <style scoped>
+@media (width: 382px), (width: 594px), (width: 669px), (width: 951px), (width: 385px) {
+  .iphone :deep(.mapboxgl-ctrl-top-right) {
+    top: max(48px, env(safe-area-inset-top, 0px));
+    right: env(safe-area-inset-right, 0px);
+  }
+}
+
 .app-title {
   position: fixed;
   z-index: 100;
