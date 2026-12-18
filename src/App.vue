@@ -35,15 +35,36 @@ const isApple = /iPhone|iPad|iPod/i.test(ua)
 const isAndroid = /Android/i.test(ua)
 
 const duoLayout = ref(false)
-const viewportMeta = document.querySelector('meta[name="viewport"]')
-const defaultViewport = viewportMeta.content
-const expandedViewport = `${defaultViewport}, height=device-height`
+const duoDiagnostics = ref(null)
 let viewportTimer
-const settleDuoViewport = () => {
+const measureDuoViewport = () => {
+  const { width, height } = window.screen
+  const shortSide = Math.min(width, height)
+  const longSide = Math.max(width, height)
+  const landscape = window.innerWidth > window.innerHeight
+  const screenWidth = landscape ? longSide : shortSide
+  const screenHeight = landscape ? shortSide : longSide
   const viewport = window.visualViewport
-  if (viewport && viewport.scale !== 1) return
-  if (document.activeElement?.matches('input, textarea, [contenteditable="true"]')) return
-  if (window.scrollY || viewport?.offsetTop) window.scrollTo(0, 0)
+  const root = document.documentElement
+  const canvas = document.querySelector('#map .mapboxgl-canvas')?.getBoundingClientRect()
+  const size = (width, height) => `${Math.round(width)} × ${Math.round(height)}`
+  const fullWidth = Math.abs(window.innerWidth - screenWidth) <= 1
+  const comparable = fullWidth && viewport && Math.abs(viewport.scale - 1) < 0.01 &&
+    !document.activeElement?.matches('input, textarea, [contenteditable="true"]')
+  const matchesGap = comparable && Math.abs(viewport.offsetTop) <= 1 &&
+    [window.innerHeight, root.clientHeight, viewport.height].every(value => Math.abs(screenHeight - value - 82) <= 1)
+  const windowSize = size(window.innerWidth, window.innerHeight)
+  duoDiagnostics.value = {
+    screen: size(screenWidth, screenHeight),
+    windowSize,
+    client: size(root.clientWidth, root.clientHeight),
+    visual: viewport ? size(viewport.width, viewport.height) : '無資料',
+    canvas: canvas ? size(canvas.width, canvas.height) : '載入中',
+    gap: comparable ? `${screenHeight - window.innerHeight}px` : '暫不判定',
+    lastMatch: matchesGap
+      ? `${new Date().toLocaleTimeString('zh-TW')}（${windowSize}）`
+      : duoDiagnostics.value?.lastMatch,
+  }
 }
 const updateDuoLayout = () => {
   duoLayout.value = window.matchesDuoDisplay()
@@ -52,10 +73,7 @@ const updateDuoLayout = () => {
   document.documentElement.classList.toggle('duo-camera-left', duoLayout.value && angle !== 270 && angle !== -90)
   clearTimeout(viewportTimer)
   if (duoLayout.value && Math.min(screen.width, screen.height) >= 600) {
-    if (viewportMeta.content !== expandedViewport) viewportMeta.content = expandedViewport
-    viewportTimer = setTimeout(settleDuoViewport, 300)
-  } else if (viewportMeta.content === expandedViewport) {
-    viewportMeta.content = defaultViewport
+    viewportTimer = setTimeout(measureDuoViewport, 350)
   }
 }
 updateDuoLayout()
@@ -66,7 +84,6 @@ window.addEventListener('orientationchange', updateDuoLayout)
 window.visualViewport?.addEventListener('resize', updateDuoLayout)
 onBeforeUnmount(() => {
   clearTimeout(viewportTimer)
-  if (viewportMeta.content === expandedViewport) viewportMeta.content = defaultViewport
   window.visualViewport?.removeEventListener('resize', updateDuoLayout)
   window.removeEventListener('resize', updateDuoLayout)
   window.removeEventListener('pageshow', updateDuoLayout)
@@ -192,6 +209,11 @@ const closeMesBox = () => {
 
 // ---------- 面板狀態 ----------
 const menuActive = ref(false)
+watch(menuActive, (active) => {
+  if (active && duoLayout.value && Math.min(screen.width, screen.height) >= 600) {
+    measureDuoViewport()
+  }
+})
 const infoActive = ref(false)
 const stepsOpen = ref(false)
 
@@ -1153,6 +1175,7 @@ const communityFabItems = computed(() => [
     :official-count="officialCount"
     :overridden-count="overriddenCount"
     :community-count="communityCount"
+    :duo-diagnostics="duoLayout ? duoDiagnostics : null"
     @open-support="openSupport"
   />
 

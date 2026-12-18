@@ -9,6 +9,7 @@ import { MAP_DATA_UPDATED_AT } from '@/constants/dataUpdateDate.js'
 import RangeSlider from './RangeSlider.vue'
 
 const props = defineProps({
+  duoDiagnostics: Object,
   parkingType: String,
   degreeOfFriendliness: String,
   parkingPriceType: String,
@@ -269,6 +270,18 @@ const close = () => emit('update:active', false)
         >
           ❤️ 贊助支持，讓我有動力繼續更新
         </button>
+      </section>
+
+      <section v-if="duoDiagnostics" class="form-group">
+        <div class="form-label">Duo 內螢幕診斷（最近一次量測）</div>
+        <ul class="info-list">
+          <li>螢幕：{{ duoDiagnostics.screen }}</li>
+          <li>視窗：{{ duoDiagnostics.windowSize }}，高度差：{{ duoDiagnostics.gap }}</li>
+          <li>頁面：{{ duoDiagnostics.client }}</li>
+          <li>可視區：{{ duoDiagnostics.visual }}</li>
+          <li>地圖畫布：{{ duoDiagnostics.canvas }}</li>
+          <li v-if="duoDiagnostics.lastMatch">最近少約 82px：{{ duoDiagnostics.lastMatch }}</li>
+        </ul>
       </section>
 
       <section class="form-group">
