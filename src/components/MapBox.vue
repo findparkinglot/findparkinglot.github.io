@@ -407,6 +407,7 @@ const setMakerInit = () => {
   })
 }
 
+let mapSizeObserver
 const setMap = () => {
   map.value = new mapboxgl.Map({
     container: 'map',
@@ -416,6 +417,11 @@ const setMap = () => {
     trackResize: true,
     maxBounds: mapData.value.bounds,
   })
+
+  if (document.documentElement.classList.contains('duo-pwa')) {
+    mapSizeObserver = new ResizeObserver(() => map.value.resize())
+    mapSizeObserver.observe(map.value.getContainer())
+  }
 
   setMakerInit()
 
@@ -587,6 +593,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  mapSizeObserver?.disconnect()
   cancelPendingRefresh()
 })
 

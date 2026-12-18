@@ -15,12 +15,10 @@ html.duo-pwa {
   --panel-left: calc(16px + var(--duo-left));
 }
 
-@media (min-width: 600px) and (min-height: 501px) {
-  html.duo-pwa #map {
-    position: fixed;
-    inset: calc(0px - var(--duo-map-gap, 0px)) 0 0;
-    height: auto;
-  }
+html.duo-pwa #map {
+  position: fixed;
+  inset: 0;
+  height: auto;
 }
 
 html.duo-pwa .fab-root:is(.fab-placement-left, .fab-placement-right),
