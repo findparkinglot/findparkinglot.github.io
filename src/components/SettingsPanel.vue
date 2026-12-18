@@ -276,11 +276,15 @@ const close = () => emit('update:active', false)
         <div class="form-label">Duo 內螢幕診斷（最近一次量測）</div>
         <ul class="info-list">
           <li>螢幕：{{ duoDiagnostics.screen }}</li>
-          <li>視窗：{{ duoDiagnostics.windowSize }}，高度差：{{ duoDiagnostics.gap }}</li>
+          <li>視窗：{{ duoDiagnostics.windowSize }}（{{ duoDiagnostics.gap }}）</li>
           <li>頁面：{{ duoDiagnostics.client }}</li>
           <li>可視區：{{ duoDiagnostics.visual }}</li>
           <li>地圖畫布：{{ duoDiagnostics.canvas }}</li>
           <li v-if="duoDiagnostics.lastMatch">最近少約 82px：{{ duoDiagnostics.lastMatch }}</li>
+        </ul>
+        <div v-if="duoDiagnostics.history.length" class="form-label">轉向紀錄（最新在上）｜安全區：上/右/下/左，單位 px</div>
+        <ul class="info-list">
+          <li v-for="(entry, index) in duoDiagnostics.history" :key="index">{{ entry.time }} {{ entry.state }}</li>
         </ul>
       </section>
 

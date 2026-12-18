@@ -48,21 +48,39 @@ const measureDuoViewport = () => {
   const root = document.documentElement
   const canvas = document.querySelector('#map .mapboxgl-canvas')?.getBoundingClientRect()
   const size = (width, height) => `${Math.round(width)} × ${Math.round(height)}`
-  const fullWidth = Math.abs(window.innerWidth - screenWidth) <= 1
-  const comparable = fullWidth && viewport && Math.abs(viewport.scale - 1) < 0.01 &&
+  const widthGap = screenWidth - window.innerWidth
+  const heightGap = screenHeight - window.innerHeight
+  const comparable = viewport && Math.abs(viewport.scale - 1) < 0.01 &&
     !document.activeElement?.matches('input, textarea, [contenteditable="true"]')
-  const matchesGap = comparable && Math.abs(viewport.offsetTop) <= 1 &&
-    [window.innerHeight, root.clientHeight, viewport.height].every(value => Math.abs(screenHeight - value - 82) <= 1)
+  const missing82 = (expected, ...values) => values.every(value => Math.abs(expected - value - 82) <= 1)
+  const matchesGap = comparable && (
+    (Math.abs(widthGap) <= 1 && Math.abs(viewport.offsetTop) <= 1 &&
+      missing82(screenHeight, window.innerHeight, root.clientHeight, viewport.height)) ||
+    (Math.abs(heightGap) <= 1 && Math.abs(viewport.offsetLeft) <= 1 &&
+      missing82(screenWidth, window.innerWidth, root.clientWidth, viewport.width))
+  )
   const windowSize = size(window.innerWidth, window.innerHeight)
+  const angle = window.screen.orientation?.angle ?? window.orientation
+  const direction = `${landscape ? '橫' : '直'}${angle == null ? '' : `${angle}°`}`
+  const style = getComputedStyle(root)
+  const insets = ['top', 'right', 'bottom', 'left'].map(side =>
+    parseFloat(style.getPropertyValue(`--duo-${side}`)) || 0
+  ).join('/')
+  const gap = comparable ? `寬差 ${widthGap}、高差 ${heightGap}` : '暫不判定'
+  const state = `${direction}｜${gap}｜${insets}`
+  const history = duoDiagnostics.value?.history ?? []
+  const time = new Date().toLocaleTimeString('zh-TW', { hour12: false })
   duoDiagnostics.value = {
     screen: size(screenWidth, screenHeight),
     windowSize,
     client: size(root.clientWidth, root.clientHeight),
     visual: viewport ? size(viewport.width, viewport.height) : '無資料',
     canvas: canvas ? size(canvas.width, canvas.height) : '載入中',
-    gap: comparable ? `${screenHeight - window.innerHeight}px` : '暫不判定',
+    history: comparable && history[0]?.state !== state
+      ? [{ time, state }, ...history.slice(0, 5)] : history,
+    gap,
     lastMatch: matchesGap
-      ? `${new Date().toLocaleTimeString('zh-TW')}（${windowSize}）`
+      ? `${time}（${direction}，${widthGap > 1 ? '寬' : '高'}）`
       : duoDiagnostics.value?.lastMatch,
   }
 }
