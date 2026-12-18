@@ -35,11 +35,28 @@ const isApple = /iPhone|iPad|iPod/i.test(ua)
 const isAndroid = /Android/i.test(ua)
 
 const duoLayout = ref(false)
+const viewportMeta = document.querySelector('meta[name="viewport"]')
+const defaultViewport = viewportMeta.content
+const expandedViewport = `${defaultViewport}, height=device-height`
+let viewportTimer
+const settleDuoViewport = () => {
+  const viewport = window.visualViewport
+  if (viewport && viewport.scale !== 1) return
+  if (document.activeElement?.matches('input, textarea, [contenteditable="true"]')) return
+  if (window.scrollY || viewport?.offsetTop) window.scrollTo(0, 0)
+}
 const updateDuoLayout = () => {
   duoLayout.value = window.matchesDuoDisplay()
   document.documentElement.classList.toggle('duo-pwa', duoLayout.value)
   const angle = window.screen.orientation?.angle ?? window.orientation
   document.documentElement.classList.toggle('duo-camera-left', duoLayout.value && angle !== 270 && angle !== -90)
+  clearTimeout(viewportTimer)
+  if (duoLayout.value && Math.min(screen.width, screen.height) >= 600) {
+    if (viewportMeta.content !== expandedViewport) viewportMeta.content = expandedViewport
+    viewportTimer = setTimeout(settleDuoViewport, 300)
+  } else if (viewportMeta.content === expandedViewport) {
+    viewportMeta.content = defaultViewport
+  }
 }
 updateDuoLayout()
 window.addEventListener('resize', updateDuoLayout)
@@ -48,6 +65,8 @@ window.screen.orientation?.addEventListener('change', updateDuoLayout)
 window.addEventListener('orientationchange', updateDuoLayout)
 window.visualViewport?.addEventListener('resize', updateDuoLayout)
 onBeforeUnmount(() => {
+  clearTimeout(viewportTimer)
+  if (viewportMeta.content === expandedViewport) viewportMeta.content = defaultViewport
   window.visualViewport?.removeEventListener('resize', updateDuoLayout)
   window.removeEventListener('resize', updateDuoLayout)
   window.removeEventListener('pageshow', updateDuoLayout)
