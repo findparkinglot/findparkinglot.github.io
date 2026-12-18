@@ -133,6 +133,9 @@ html.duo-pwa .pick-banner {
   html.duo-pwa.duo-camera-left .side-panel {
     max-height: calc(100dvh - var(--menu-top) - 14px - var(--duo-bottom));
   }
+  html.duo-pwa:not(.duo-camera-left) {
+    --rail-bottom: calc(max(84px, var(--duo-bottom)) + 14px);
+  }
 }
 @media (max-height: 500px) {
   html.duo-pwa {
