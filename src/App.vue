@@ -35,6 +35,22 @@ const isApple = /iPhone|iPad|iPod/i.test(ua)
 const isAndroid = /Android/i.test(ua)
 
 const duoLayout = ref(false)
+const orientationQuery = window.matchMedia('(orientation: landscape)')
+let viewportFrame
+const refreshDuoViewport = () => {
+  cancelAnimationFrame(viewportFrame)
+  viewportFrame = requestAnimationFrame(() => {
+    updateDuoLayout()
+    if (!duoLayout.value || Math.min(screen.width, screen.height) < 600) return
+    const viewport = document.querySelector('meta[name="viewport"]')
+    if (!viewport || !viewport.content.includes('viewport-fit=cover')) return
+    const original = viewport.content
+    viewport.content = original.replace('viewport-fit=cover', 'viewport-fit=auto')
+    requestAnimationFrame(() => {
+      viewport.content = original
+    })
+  })
+}
 const updateDuoLayout = () => {
   duoLayout.value = window.matchesDuoDisplay()
   document.documentElement.classList.toggle('duo-pwa', duoLayout.value)
@@ -46,7 +62,10 @@ window.addEventListener('resize', updateDuoLayout)
 window.addEventListener('pageshow', updateDuoLayout)
 window.screen.orientation?.addEventListener('change', updateDuoLayout)
 window.addEventListener('orientationchange', updateDuoLayout)
+orientationQuery.addEventListener('change', refreshDuoViewport)
 onBeforeUnmount(() => {
+  cancelAnimationFrame(viewportFrame)
+  orientationQuery.removeEventListener('change', refreshDuoViewport)
   window.removeEventListener('resize', updateDuoLayout)
   window.removeEventListener('pageshow', updateDuoLayout)
   window.screen.orientation?.removeEventListener('change', updateDuoLayout)

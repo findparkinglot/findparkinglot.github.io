@@ -126,8 +126,14 @@ html.duo-pwa .pick-banner {
   html.duo-pwa .app-title {
     left: max(14px, var(--duo-left));
   }
-  html.duo-pwa.duo-camera-left .app-title {
-    left: max(84px, var(--duo-left));
+  html.duo-pwa.duo-camera-left .app-title,
+  html.duo-pwa.duo-camera-left .side-panel {
+    --menu-top: calc(max(84px, var(--duo-top)) + 14px);
+    top: var(--menu-top);
+    left: var(--rail-right);
+  }
+  html.duo-pwa.duo-camera-left .side-panel {
+    max-height: calc(100dvh - var(--menu-top) - 14px - var(--duo-bottom));
   }
 }
 @media (max-height: 500px) {
