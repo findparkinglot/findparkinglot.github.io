@@ -35,37 +35,33 @@ const isApple = /iPhone|iPad|iPod/i.test(ua)
 const isAndroid = /Android/i.test(ua)
 
 const duoLayout = ref(false)
-const orientationQuery = window.matchMedia('(orientation: landscape)')
-let viewportFrame
-const refreshDuoViewport = () => {
-  cancelAnimationFrame(viewportFrame)
-  viewportFrame = requestAnimationFrame(() => {
-    updateDuoLayout()
-    if (!duoLayout.value || Math.min(screen.width, screen.height) < 600) return
-    const viewport = document.querySelector('meta[name="viewport"]')
-    if (!viewport || !viewport.content.includes('viewport-fit=cover')) return
-    const original = viewport.content
-    viewport.content = original.replace('viewport-fit=cover', 'viewport-fit=auto')
-    requestAnimationFrame(() => {
-      viewport.content = original
-    })
-  })
-}
 const updateDuoLayout = () => {
   duoLayout.value = window.matchesDuoDisplay()
   document.documentElement.classList.toggle('duo-pwa', duoLayout.value)
   const angle = window.screen.orientation?.angle ?? window.orientation
   document.documentElement.classList.toggle('duo-camera-left', duoLayout.value && angle !== 270 && angle !== -90)
+  const { width, height } = window.screen
+  const expanded = duoLayout.value && Math.min(width, height) >= 600
+  const landscape = window.innerWidth > window.innerHeight
+  const screenWidth = landscape ? Math.max(width, height) : Math.min(width, height)
+  const screenHeight = landscape ? Math.min(width, height) : Math.max(width, height)
+  const gap = screenHeight - window.innerHeight
+  const root = document.documentElement
+  if (expanded && Math.abs(screenWidth - window.innerWidth) <= 1 && gap > 0 && gap <= 100) {
+    root.style.setProperty('--duo-map-gap', `${gap}px`)
+  } else {
+    root.style.removeProperty('--duo-map-gap')
+  }
 }
 updateDuoLayout()
 window.addEventListener('resize', updateDuoLayout)
 window.addEventListener('pageshow', updateDuoLayout)
 window.screen.orientation?.addEventListener('change', updateDuoLayout)
 window.addEventListener('orientationchange', updateDuoLayout)
-orientationQuery.addEventListener('change', refreshDuoViewport)
+window.visualViewport?.addEventListener('resize', updateDuoLayout)
 onBeforeUnmount(() => {
-  cancelAnimationFrame(viewportFrame)
-  orientationQuery.removeEventListener('change', refreshDuoViewport)
+  window.visualViewport?.removeEventListener('resize', updateDuoLayout)
+  document.documentElement.style.removeProperty('--duo-map-gap')
   window.removeEventListener('resize', updateDuoLayout)
   window.removeEventListener('pageshow', updateDuoLayout)
   window.screen.orientation?.removeEventListener('change', updateDuoLayout)
