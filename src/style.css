@@ -15,6 +15,14 @@ html.duo-pwa {
   --panel-left: calc(16px + var(--duo-left));
 }
 
+@media (min-width: 600px) and (min-height: 501px) {
+  html.duo-pwa #map {
+    position: fixed;
+    inset: 0;
+    height: auto;
+  }
+}
+
 html.duo-pwa .fab-root:is(.fab-placement-left, .fab-placement-right),
 html.duo-pwa .leaderboard-fab,
 html.duo-pwa .search-wrap {
@@ -113,6 +121,14 @@ html.duo-pwa .pick-banner {
   left: var(--panel-left);
   transform: none;
   max-width: calc(100% - var(--panel-left) - var(--panel-right));
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  html.duo-pwa .app-title {
+    left: max(14px, var(--duo-left));
+  }
+  html.duo-pwa.duo-camera-left .app-title {
+    left: max(84px, var(--duo-left));
+  }
 }
 @media (max-height: 500px) {
   html.duo-pwa {

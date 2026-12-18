@@ -34,25 +34,24 @@ const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/
 const isApple = /iPhone|iPad|iPod/i.test(ua)
 const isAndroid = /Android/i.test(ua)
 
-const matchesDuoDisplay = () => {
-  const { width, height } = window.screen
-  const ratio = Math.max(width, height) / Math.min(width, height)
-  const standalone = navigator.standalone || window.matchMedia('(display-mode: standalone)').matches
-  const iphone = /iPhone/i.test(ua) || navigator.platform === 'iPhone'
-  return standalone && iphone && [2034 / 1398, 2670 / 1878].some(aspect => Math.abs(ratio - aspect) < 0.005)
-}
 const duoLayout = ref(false)
 const updateDuoLayout = () => {
-  duoLayout.value = matchesDuoDisplay()
+  duoLayout.value = window.matchesDuoDisplay()
   document.documentElement.classList.toggle('duo-pwa', duoLayout.value)
+  const angle = window.screen.orientation?.angle ?? window.orientation
+  document.documentElement.classList.toggle('duo-camera-left', duoLayout.value && angle !== 270 && angle !== -90)
 }
 updateDuoLayout()
 window.addEventListener('resize', updateDuoLayout)
 window.addEventListener('pageshow', updateDuoLayout)
+window.screen.orientation?.addEventListener('change', updateDuoLayout)
+window.addEventListener('orientationchange', updateDuoLayout)
 onBeforeUnmount(() => {
   window.removeEventListener('resize', updateDuoLayout)
   window.removeEventListener('pageshow', updateDuoLayout)
-  document.documentElement.classList.remove('duo-pwa')
+  window.screen.orientation?.removeEventListener('change', updateDuoLayout)
+  window.removeEventListener('orientationchange', updateDuoLayout)
+  document.documentElement.classList.remove('duo-pwa', 'duo-camera-left')
 })
 
 // ---------- 資料 ----------

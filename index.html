@@ -5,6 +5,21 @@
     <link rel="icon" href="/logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#141d1f" />
+    <script>
+      function matchesDuoDisplay() {
+        const { width, height } = window.screen
+        const ratio = Math.max(width, height) / Math.min(width, height)
+        const standalone = navigator.standalone || window.matchMedia('(display-mode: standalone)').matches
+        const iphone = /iPhone/i.test(navigator.userAgent) || navigator.platform === 'iPhone'
+        return standalone && iphone && [2034 / 1398, 2670 / 1878].some(aspect => Math.abs(ratio - aspect) < 0.005)
+      }
+      if (matchesDuoDisplay()) {
+        const statusBar = document.createElement('meta')
+        statusBar.name = 'apple-mobile-web-app-status-bar-style'
+        statusBar.content = 'black-translucent'
+        document.head.append(statusBar)
+      }
+    </script>
 
     <!-- 提前建立主要第三方連線，減少首畫延遲 -->
     <link rel="preconnect" href="https://api.mapbox.com" crossorigin />
